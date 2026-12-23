@@ -107,7 +107,7 @@ APOLOGY.md / NOTICE.md / CHANGELOG.md / LICENSE / README.md / .gitignore
 ## 致谢
 
 - [team-antimony / r1xo](https://github.com/team-antimony)：客户端、服务端、启动器与联机协议；
-- **哈吉米**：感谢提供 3.6.21.13 版本对应的服务端脚本（本 mock 分支/包中的 1461 个随机脚本为占位，不是其提供的脚本）；
+- **不愿意公开昵称的先生/女士**：感谢提供 3.6.21.13 版本对应的服务端脚本（本 mock 分支/包中的 1461 个随机脚本为占位，不是其提供的脚本）；
 - 所有在测试里帮忙进房间、抓日志、复现问题的朋友；
 - 关于旧项目对余火工坊启动器内容的使用与整改，见 [APOLOGY.md](APOLOGY.md)。
 
