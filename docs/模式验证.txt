@@ -1,0 +1,33 @@
+破晓启动器：模式验证记录（内测 0.08.1）
+==========================================
+日期：2026-12-24（HKT）
+环境：测试副本 + 本机 CODOL 3.19.26.22（build 1649370）
+服务端：r1xo-server 0.9.0（zm/zarena 为上游 clean-room 实现；overlay 为 r1xo 0.9.0 上游 + 本项目私有补丁（不随公开仓库分发））
+客户端：r1xo-client 0.9.0（+ 本项目 F6 房间列表汉化补丁）
+模式目录：11 类；地图清单来自 r1xo 0.9.0 publisher319 与游戏 3.19 地图表，不再使用外部来源数据
+
+模式与地图数量（0.08.1 发布版；通用 modes.json 由私有适配层映射后端标识）
+- war 66、dm 64、dom 61、sd 61、conf 38、cha 13、borg 8
+- zm 4、zarena 2、coop 15、dmz 2
+（PVP 地图按 r1xo 0.9.0 MAPS 的 gametype 支持表全量列出；borg 按游戏地图表 borg 标记；
+  zm 按 r1xo PVE_ZOMBIE_MAPS；zarena/coop/dmz 按游戏地图表对应类型/标记。）
+
+已实测（历史记录，0.01 阶段 + 0.05–0.07 升级后保持；0.08.1 沿用 r1xo 0.9.0 模式脚本）：
+模式       结果
+war        已进局（战术团队竞技）
+borg       已进局（机械公敌）
+zarena     已进局（za_coliseum）
+coop       已进局（交叉火力；其余地图未逐测）
+dmz        已进局（基础 DMZ，进 deployment）
+zm         已进局（机械体研究所；0.06 起修复恶灵沼泽进图后无法移动）
+未逐项重测：dm / dom / sd / conf / cha（沿用 r1xo PVP 路径）；zarena 的 za_island；coop 其余地图。
+
+已知限制
+- zm 仅列出 r1xo 0.9.0 PVE_ZOMBIE_MAPS 的 4 张图（asylum / prototype / sumpf / factory）。
+- dmz：上游基础 DMZ；7 个变体、空投、反向缩圈等未完整实现。
+- coop：部分地图/变体未逐项测试；共 15 张 survival 地图来自游戏地图表。
+- 模式难度档位（普通/英雄/无尽等）未在启动器单独设置（选模式 + 地图）。
+- F6 房间列表：本机已验证能列出并加入；跨机登记仍在验证；看不到时用控制台
+  connect 房主IP:28971 直连。
+- 本版本不含 td / zhunt 等旧项目模式（旧项目相关内容已随旧仓库与旧包删除）。
+- 详细路径与日志位置请用启动器「导出诊断日志」获取。

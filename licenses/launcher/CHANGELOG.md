@@ -1,0 +1,83 @@
+# Changelog
+
+Versions follow SemVer 2.0.0 (`MAJOR.MINOR.PATCH`), tagged `vX.Y.Z`.
+
+## 0.8.1 - 2026-12-18
+
+- Fixed (Linux): The launcher GUI now opens on Wayland sessions (including Steam Deck Desktop Mode) instead of exiting
+  with `failed to create WebView: the window handle kind is not supported`. The WebKitGTK view is embedded into tao's
+  GTK container with `build_gtk`, so both Wayland and X11/XWayland work and `GDK_BACKEND=x11` is no longer needed.
+  Built and unit-tested; not yet run on a Wayland desktop. (`src/ui/mod.rs`)
+- Changed (Steam): `steam_app_id` now defaults to `42750` (Call of Duty: Modern Warfare 3 Dedicated Server, free in
+  every Steam library) instead of being empty; an empty saved value also resolves to `42750`, while `steam=0`
+  remains the off switch. The Steam App ID field placeholder shows the new default. Unit-tested.
+  (`src/config.rs`, `src/launch.rs`, `assets/ui/index.html`)
+
+- Fixed (Logs): Local `backend.log` rotates to `backend.log.old` on each launch instead of growing forever; backend
+  events already carrying their timestamp, level and `[backend]` tag are shown once in the activity log with level
+  colours instead of being double-prefixed, and support log exports include `backend.log.old` plus the backend's
+  `local-auth.jsonl` and `.1` files. Built and unit-tested, not yet checked in the launcher window.
+  (`src/launch.rs`, `src/ui/mod.rs`)
+- Changed (Logs): The drawer's structured/raw line parser lives in `assets/ui/log_format.js` with a Node test, and
+  the backend-log tail thread has an end-to-end Rust test for partial lines, structured passthrough and raw prefixing;
+  both are exercised by `tools/logging_rig.py`.
+  (`assets/ui/log_format.js`, `assets/ui/app.js`, `assets/ui/index.html`, `tests/log_format.test.cjs`)
+- Fixed (UI): `log_format.js` is now inlined into the embedded HTML ahead of `app.js`, matching the launcher's
+  `with_html` page (which has no file base URL). Leaving it external broke `R1LogFormat` initialization and the
+  activity-log level colours. Covered by `embedded_html_inlines_log_format_before_app`.
+  (`src/ui/mod.rs`)
+
+## 0.8.0 - 2026-12-17
+
+- Fixed (Linux/macOS): Local backend now launches natively using bundled Python, host `uv`, or system Python instead of
+  falling back to Wine. (`src/launch.rs`)
+- Added (Shortcuts & dev safety): Added Desktop and Start Menu shortcut creation in Settings, and disabled automatic
+  self-updates on development builds (`R1_BUILD_CHANNEL != "release"`). (`src/shortcuts.rs`, `src/releases.rs`)
+- Fixed (Accounts & updates): Persisted `launcher_account` and `launcher_account_from` in `r1xo.ini`, forwarded
+  `R1MOD_ACCOUNT` / `R1MOD_ADOPT_NAME` to the local backend, and preserved `backend/data` across client updates.
+  (`src/config.rs`, `src/launch.rs`, `src/releases.rs`)
+- Fixed (Release staging): Excluded `*-symbols.zip`, `*-debug.zip`, and `*-pdb.zip` archives from release asset
+  selection, validated unpacked component directories before atomic swap, and migrated shipped English localization to
+  `r1xo-english.txt` (retiring stale `r1_english*.txt` while preserving `custom_localization.txt`). (`src/releases.rs`)
+- Changed (Documentation & packaging): Updated `NOTICE.md` with a pre-release disclaimer and bundled `README.md` and
+  `CHANGELOG.md` inside release archives. (`NOTICE.md`, `.github/workflows/release.yml`)
+
+## 0.7.4 - 2026-12-13
+
+- Updated atomic client staging (`preserve_user_state`) so newly shipped `r1_english_319.txt` / `r1_english.txt`
+  files replace stale copies cleanly (falling back to any existing local copy only if an archive omits it), while
+  preserving user `custom_localization.txt` overrides across updates. (`src/releases.rs`)
+- Extracted release notes from `CHANGELOG.md` during tagged `v*` GitHub Releases. (`.github/workflows/release.yml`)
+
+## 0.6.4 - 2026-12-09
+
+- Normalized unpacked client and server archives (`normalize_unpacked_component_dir`) so drop-in zips with wrapper
+  folders (`r1xo-client/client/*`, `r1xo-server/server/*`) always stage cleanly into `<staging>/client/` and
+  `<staging>/server/` alongside flat archives.
+- Synced launcher `r1xo.ini` settings into `<client_dir>/r1xo.ini` on save, profile switch, and launch (preserving
+  client-written keys) so `r1xo.dll` receives Discord Rich Presence, Steam, master, input, and UI settings.
+- Preserved `steam_api.dll`, `steam_api64.dll`, `steam_appid.txt`, and `backend/pki` across client updates.
+
+## 0.6.3 - 2026-12-09
+
+- Redirected the local Python backend's `stdout`/`stderr` directly to `backend.log` instead of an in-process pipe
+  (with non-blocking log tailing for the UI), permanently preventing orphaned backend processes from stalling and
+  causing Error 100 lobby connection failures after the launcher exits.
+- Renamed the primary launch button from `PLAY CLIENT` to `PLAY GAME`.
+
+## 0.6.2 - 2026-12-09
+
+- Added in-place launcher self-updating (`apply_launcher_self_update`, `--update-launcher`, and GUI relaunch) with
+  SHA-256 verification, executable header validation, atomic swap + rollback, and `.old` cleanup on next startup.
+- Added per-component R2 manifest fallback when any single repo's GitHub Release is unavailable.
+- Fixed Linux local backend Python discovery (skipping bundled Windows `python.exe`, keeping user `cryptography`
+  visible on system `python3`) and Unix `--custom-game-launcher` (`start-server.sh`).
+- Fixed tagged release version reporting in `build.rs` so SemVer tags (`0.6.2`) match GitHub Releases cleanly.
+- Extracted `r1xo-launcher` from `team-antimony/r1xo-client` into its own standalone repository
+  (`team-antimony/r1xo-launcher`), preserving full git history and bundling icons, license, and cross-platform
+  GitHub Actions release workflows.
+- Updated release discovery to query the latest tagged GitHub Releases on `team-antimony/r1xo-launcher`,
+  `team-antimony/r1xo-client`, and `team-antimony/r1xo-server` with SHA-256 verification and Cloudflare R2 fallback.
+- Polished WebView UI, hardened path/filename/INI sanitization with atomic writes, added live client/server stop
+  controls, persistent window sizing, rich-text Activity Log drawer, `R1MOD_LOG_DIR` forwarding, and client/crash log
+  bundling in support log exports.

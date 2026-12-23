@@ -1,0 +1,15 @@
+# 只放源码：忽略运行时、构建产物、密钥与个人数据
+/staging/
+/server/
+/Game/
+/配装存档/
+core.bin
+*.exe
+*.dll
+*.log
+*.lnk
+local.json
+r1xo.ini
+keys/
+_keys/
+__pycache__/
